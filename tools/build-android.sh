@@ -20,7 +20,7 @@ ABI=arm64
 export ANDROID_NDK="$ANDROID_NDK_HOME"
 make -C "$RAYLIB_DIR/src" PLATFORM=PLATFORM_ANDROID ANDROID_ARCH="$ABI" ANDROID_API_VERSION="$API" ANDROID_NDK="$ANDROID_NDK_HOME"
 BUILD="$ROOT/android.neon_strike"
-mkdir -p "$BUILD/obj/src"
+mkdir -p "$BUILD/obj/src" "$BUILD/assets"\ncp -R "$ROOT/resources" "$BUILD/assets/resources"
 "$TOOLCHAIN/bin/aarch64-linux-android${API}-clang++" -std=c++17 -O2 -fPIC -DNEON_ANDROID -I"$RAYLIB_DIR/src" -c src/main.cpp -o "$BUILD/obj/src/game.o"
 "$TOOLCHAIN/bin/llvm-ar" rcs "$ROOT/libgame.a" "$BUILD/obj/src/game.o"
 make -f "$RAYLIB_DIR/examples/Makefile.Android" \
