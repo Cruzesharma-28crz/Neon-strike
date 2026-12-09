@@ -32,7 +32,7 @@ Color C(unsigned char r, unsigned char g, unsigned char b, unsigned char a = 255
 bool Hit(Rectangle r, Vector2 p) { return CheckCollisionPointRec(p, r); }
 void Button(Rectangle r, const char *label, bool selected = false) {
     DrawRectangleRounded(r, 0.16f, 8, selected ? C(0,155,185,235) : C(8,24,39,225));
-    DrawRectangleRoundedLines(r, 0.16f, 8, 2.0f, C(50,220,235,220));
+    DrawRectangleRoundedLinesEx(r, 0.16f, 8, 2.0f, C(50,220,235,220));
     const int fs = 20;
     DrawText(label, (int)(r.x + (r.width - MeasureText(label, fs))*0.5f),
              (int)(r.y + (r.height-fs)*0.5f), fs, RAYWHITE);
@@ -141,7 +141,7 @@ void UpdateGame(float dt) {
     if (touchMoveActive) move=Vector2Add(move,touchMove);
     if (Vector2Length(move)>1) move=Vector2Normalize(move);
     const Vector3 forward={std::sin(yaw),0,-std::cos(yaw)};
-    const Vector3 right={std::cosf(yaw),0,std::sinf(yaw)};
+    const Vector3 right={std::cos(yaw),0,std::sin(yaw)};
     const Vector3 delta=Vector3Scale(Vector3Add(Vector3Scale(right,move.x),Vector3Scale(forward,-move.y)),moveSpeed*dt);
     player=Vector3Add(player,delta);
     player.x=Clamp(player.x,-40,40); player.z=Clamp(player.z,-40,40);
