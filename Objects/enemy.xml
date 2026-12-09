@@ -1,2 +1,0 @@
-<?xml version="1.0"?>
-<object id="TrainingBot" category="character"><geometry><capsule radius="0.42" height="1.8"/></geometry><material><color r="0.9" g="0.25" b="0.22"/></material><ai profile="training_target" movement="approach"/></object>

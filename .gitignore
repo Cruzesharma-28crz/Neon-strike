@@ -1,0 +1,8 @@
+build/
+external/
+android.neon_strike/
+libgame.a
+neon_strike.apk
+*.keystore
+*.jks
+.DS_Store

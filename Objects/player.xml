@@ -1,2 +1,0 @@
-<?xml version="1.0"?>
-<object id="PlayerVisual" category="character"><geometry><capsule radius="0.38" height="1.8"/></geometry><material><color r="0.04" g="0.72" b="0.92"/></material><camera first="1.52" third="5.2" top="13"/></object>

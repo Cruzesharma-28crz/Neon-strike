@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<world>
+  <object id="CoverA" x="-12" y="1" z="-9" sx="4" sy="2" sz="3" r="0.12" g="0.24" b="0.31"/>
+  <object id="CoverB" x="11" y="1" z="-12" sx="5" sy="2" sz="3" r="0.12" g="0.24" b="0.31"/>
+  <object id="CoverC" x="-17" y="1" z="12" sx="3" sy="2" sz="5" r="0.12" g="0.24" b="0.31"/>
+  <object id="CoverD" x="16" y="1" z="13" sx="4" sy="2" sz="4" r="0.12" g="0.24" b="0.31"/>
+  <object id="CoverE" x="0" y="0.8" z="-21" sx="8" sy="1.6" sz="2" r="0.16" g="0.29" b="0.34"/>
+</world>

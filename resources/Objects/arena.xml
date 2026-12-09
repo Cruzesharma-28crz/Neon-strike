@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<world>
+  <object id="NorthBarrier" x="0" y="1.4" z="-34" sx="72" sy="2.8" sz="1" r="0.055" g="0.11" b="0.17"/>
+  <object id="SouthBarrier" x="0" y="1.4" z="34" sx="72" sy="2.8" sz="1" r="0.055" g="0.11" b="0.17"/>
+  <object id="EastBarrier" x="34" y="1.4" z="0" sx="1" sy="2.8" sz="72" r="0.055" g="0.11" b="0.17"/>
+  <object id="WestBarrier" x="-34" y="1.4" z="0" sx="1" sy="2.8" sz="72" r="0.055" g="0.11" b="0.17"/>
+</world>
