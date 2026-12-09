@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<object id="ArenaWall" category="environment"><geometry><box x="90" y="4" z="1"/></geometry><material><color r="0.08" g="0.13" b="0.2"/></material><physics collision="static"/></object>

@@ -1,0 +1,2 @@
+<?xml version="1.0"?>
+<object id="CoverBlock" category="prop"><transform><position x="0" y="0" z="0"/></transform><geometry><box x="3.8" y="1.8" z="3.8"/></geometry><material><color r="0.18" g="0.25" b="0.32"/></material><physics collision="static"/><render lod="auto"/></object>
