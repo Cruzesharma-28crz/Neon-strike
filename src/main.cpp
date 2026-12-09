@@ -22,13 +22,12 @@ float fov = 82.0f, sensitivity = 0.16f;
 float moveSpeed = 8.0f;
 float score = 0.0f, elapsed = 0.0f;
 bool shadows = true, clouds = true, highQuality = true;
-bool showHelp = true;
 std::vector<Target> targets;
 std::vector<WorldObject> props;
 Vector2 touchMove{};
 bool touchMoveActive = false;
-int lastCameraButton = 0;
 
+bool IsTouchDevice();
 Color C(unsigned char r, unsigned char g, unsigned char b, unsigned char a = 255) { return {r,g,b,a}; }
 bool Hit(Rectangle r, Vector2 p) { return CheckCollisionPointRec(p, r); }
 void Button(Rectangle r, const char *label, bool selected = false) {
@@ -49,7 +48,7 @@ void SpawnTargets() {
 }
 void SetCamera() {
     camera.target = {player.x, player.y + 0.45f, player.z};
-    const Vector3 forward = {std::sinf(yaw)*std::cosf(pitch), std::sinf(pitch), -std::cosf(yaw)*std::cosf(pitch)};
+    const Vector3 forward = {std::sin(yaw)*std::cos(pitch), std::sin(pitch), -std::cos(yaw)*std::cos(pitch)};
     if (viewMode == ViewMode::FirstPerson) {
         camera.position = {player.x, player.y + 0.62f, player.z};
         camera.target = Vector3Add(camera.position, forward);
@@ -60,7 +59,7 @@ void SetCamera() {
         camera.position = {player.x, 27.0f, player.z + 0.01f};
         camera.target = {player.x, 0.0f, player.z};
     }
-    camera.up = {0,1,0};
+    camera.up = (viewMode == ViewMode::TopDown) ? Vector3{0,0,-1} : Vector3{0,1,0};
     camera.fovy = fov;
     camera.projection = CAMERA_PERSPECTIVE;
 }
@@ -80,7 +79,7 @@ void DrawWorld() {
         DrawCubeWiresV(o.position,o.size,C(76,112,132,180));
     }
     if (clouds) {
-        for (int i=0;i<8;++i) {
+        for (int i=0;i<(highQuality ? 8 : 3);++i) {
             const float x = (float)((i*17)%70)-35.0f;
             const float z = (float)((i*29)%70)-35.0f;
             DrawSphere({x,23.0f,z},3.4f,Fade(C(170,194,211),0.45f));
@@ -126,6 +125,7 @@ void UpdateTouch() {
     }
 }
 void UpdateGame(float dt) {
+    UpdateTouch();
     elapsed += dt;
     Vector2 move={0,0};
     if (IsKeyDown(KEY_W)||IsKeyDown(KEY_UP)) move.y -= 1;
@@ -140,14 +140,14 @@ void UpdateGame(float dt) {
     }
     if (touchMoveActive) move=Vector2Add(move,touchMove);
     if (Vector2Length(move)>1) move=Vector2Normalize(move);
-    const Vector3 forward={std::sinf(yaw),0,-std::cosf(yaw)};
+    const Vector3 forward={std::sin(yaw),0,-std::cos(yaw)};
     const Vector3 right={std::cosf(yaw),0,std::sinf(yaw)};
     const Vector3 delta=Vector3Scale(Vector3Add(Vector3Scale(right,move.x),Vector3Scale(forward,-move.y)),moveSpeed*dt);
     player=Vector3Add(player,delta);
     player.x=Clamp(player.x,-40,40); player.z=Clamp(player.z,-40,40);
     for (auto &t : targets) if (t.active) {
-        t.p.x += std::sinf(elapsed*0.8f+t.phase)*dt*0.8f;
-        t.p.z += std::cosf(elapsed*0.6f+t.phase)*dt*0.45f;
+        t.p.x += std::sin(elapsed*0.8f+t.phase)*dt*0.8f;
+        t.p.z += std::cos(elapsed*0.6f+t.phase)*dt*0.45f;
     }
     if (IsMouseButtonDown(MOUSE_BUTTON_RIGHT)) {
         const Vector2 md=GetMouseDelta();
@@ -155,7 +155,14 @@ void UpdateGame(float dt) {
         pitch = Clamp(pitch-md.y*sensitivity*0.008f,-1.15f,1.15f);
     }
     if (IsKeyPressed(KEY_V) || IsGamepadButtonPressed(0,GAMEPAD_BUTTON_RIGHT_THUMB)) viewMode=(ViewMode)(((int)viewMode+1)%3);
-    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT) && !IsCursorOnScreen()) TagTarget();
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) TagTarget();
+    if (IsGestureDetected(GESTURE_TAP)) {
+        const Vector2 tap = GetTouchPosition(0);
+        const Rectangle tagButton = {(float)GetScreenWidth()-145.0f,(float)GetScreenHeight()-118.0f,112,78};
+        const Rectangle cameraButton = {(float)GetScreenWidth()-145.0f,(float)GetScreenHeight()-210.0f,112,62};
+        if (Hit(tagButton,tap)) TagTarget();
+        else if (Hit(cameraButton,tap)) viewMode=(ViewMode)(((int)viewMode+1)%3);
+    }
     if (IsKeyPressed(KEY_SPACE) || IsGamepadButtonPressed(0,GAMEPAD_BUTTON_RIGHT_FACE_DOWN)) TagTarget();
     if (IsGamepadButtonPressed(0,GAMEPAD_BUTTON_RIGHT_TRIGGER_1)) TagTarget();
     SetCamera();
@@ -181,7 +188,13 @@ void DrawHud() {
         DrawText("WASD MOVE  |  RIGHT MOUSE AIM  |  SPACE TAG  |  V CAMERA",22,GetScreenHeight()-34,17,C(205,220,230));
     }
 }
-bool IsTouchDevice() { return GetTouchPointCount()>0 || GetGestureDetected(GESTURE_TAP); }
+bool IsTouchDevice() {
+#if defined(__ANDROID__)
+    return true;
+#else
+    return GetTouchPointCount()>0 || GetGestureDetected(GESTURE_TAP);
+#endif
+}
 } // namespace
 
 extern "C" int neon_game_main(void) {
