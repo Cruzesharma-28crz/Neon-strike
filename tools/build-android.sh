@@ -26,8 +26,9 @@ rm -rf "$BUILD/assets/resources"
 cp -R "$ROOT/resources" "$BUILD/assets/resources"
 
 # Compile the C++ game module. The tiny C entry file is compiled by the Android makefile.
-"$TOOLCHAIN/bin/aarch64-linux-android${API}-clang++" -std=c++17 -O2 -fPIC -DNEON_ANDROID -I"$RAYLIB_DIR/src" -c src/main.cpp -o "$BUILD/obj/src/game.o"
-"$TOOLCHAIN/bin/llvm-ar" rcs "$ROOT/libgame.a" "$BUILD/obj/src/game.o"
+"$TOOLCHAIN/bin/aarch64-linux-android${API}-clang++" -std=c++17 -O2 -fPIC -DNEON_ANDROID -I"$RAYLIB_DIR/src" -Isrc -c src/main.cpp -o "$BUILD/obj/src/game.o"
+"$TOOLCHAIN/bin/aarch64-linux-android${API}-clang++" -std=c++17 -O2 -fPIC -DNEON_ANDROID -I"$RAYLIB_DIR/src" -Isrc -c src/object_loader.cpp -o "$BUILD/obj/src/object_loader.o"
+"$TOOLCHAIN/bin/llvm-ar" rcs "$ROOT/libgame.a" "$BUILD/obj/src/game.o" "$BUILD/obj/src/object_loader.o"
 
 # raylib's Android template packages the native library and assets into a signed APK.
 make -f "$RAYLIB_DIR/examples/Makefile.Android" \
