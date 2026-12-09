@@ -1,6 +1,6 @@
 # NEON STRIKE
 
-A native C++17 3D mobile game foundation using **raylib**. The Android target is an ARM64 APK. The same gameplay source has a desktop CMake build.
+A native C++17 3D mobile game foundation using **raylib**. Android is the primary target; a desktop CMake build is also included.
 
 ## Current playable build
 
@@ -8,8 +8,8 @@ A native C++17 3D mobile game foundation using **raylib**. The Android target is
 - XML-loaded arena barriers and cover objects
 - Moving training targets and score-based rounds
 - First-person, third-person and top-down camera modes
-- Touch movement/look layout, keyboard and mouse, plus gamepad input
-- Customization screen for FOV, sensitivity, shadows, clouds and quality
+- Touch movement/look, keyboard/mouse and gamepad input paths
+- Customization for FOV, sensitivity, shadows, clouds and quality
 - Menu, pause, results and replay screens
 
 This is a single-player foundation, not an online multiplayer release. Multiplayer networking, production character animation, polished art/audio and device QA are not included yet.
@@ -27,27 +27,29 @@ CMake downloads raylib 5.5 on the first configure. Run the executable from the r
 
 ## Android APK
 
-The Android build uses raylib's Android makefile and Android NDK. The included GitHub Actions workflow builds an APK automatically when game source/assets change, or when manually started from **Actions → Build Android APK → Run workflow**.
+The Android Studio project is in `android/`. It uses the Android NDK, CMake and raylib's NativeActivity backend. The configured APK target is `arm64-v8a`.
 
-The workflow artifact is named `neon-strike-debug-apk`. Download the artifact from the completed workflow run and extract `neon_strike.apk`.
+### Build locally
 
-To build locally on Linux/WSL:
-
-1. Install Git, Make, JDK 17, Android SDK command-line tools, Android platform 35, build-tools 36.0.0 and NDK 27.2.12479018.
-2. Set `ANDROID_HOME`, `ANDROID_NDK_HOME` and `JAVA_HOME`.
-3. Run:
+Install Android Studio with Android SDK Platform 35, Build Tools 35.0.0, NDK 27.2.12479018, CMake 3.22.1, JDK 17 and Gradle 8.9 or newer. Then run from the repository root:
 
 ```bash
-chmod +x tools/build-android.sh
-tools/build-android.sh
+cd android
+gradle assembleDebug
 ```
 
-The script builds for `arm64-v8a`, the standard 64-bit Android phone ABI. The APK is output as `neon_strike.apk`.
+The APK is created at `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+### Build on GitHub
+
+Open **Actions → Build Android APK → Run workflow**. When the build finishes, download the `neon-strike-debug-apk` artifact and extract `app-debug.apk`.
+
+The APK is a debug build for testing, not a Play Store release.
 
 ## Controls
 
 - Keyboard: WASD/arrows move, right mouse button + mouse movement aims, Space tags a target, V changes camera, Esc pauses.
-- Touch: left side moves, right side aims. The on-screen TAG/CAM indicators are the mobile control areas.
+- Touch: left side moves, right side aims. On-screen TAG and CAM controls are available.
 - Gamepad: left stick moves, right stick aims, right-face button tags, right-thumb changes camera.
 
 ## XML object format
