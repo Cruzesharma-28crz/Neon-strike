@@ -5,9 +5,9 @@ on:
     paths:
       - "src/**"
       - "resources/**"
-      - "tools/build-android.sh"
+      - "android/**"
+      - "CMakeLists.txt"
       - ".github/workflows/android-apk.yml"
-      - "README.md"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,21 +18,20 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
-      - name: Install Android NDK and build tools
+      - name: Install Android SDK components
         run: |
-          sdkmanager "ndk;27.2.12479018" "platforms;android-35" "build-tools;36.0.0"
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
-      - name: Install make
-        run: sudo apt-get update && sudo apt-get install -y make
-      - name: Build APK
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          JAVA_HOME: ${{ env.JAVA_HOME }}
+          sdkmanager "platforms;android-35" "build-tools;35.0.0" "cmake;3.22.1" "ndk;27.2.12479018"
+      - name: Install Gradle 8.9
         run: |
-          chmod +x tools/build-android.sh
-          tools/build-android.sh
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - name: Build debug APK
+        run: |
+          cd android
+          gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: neon-strike-debug-apk
-          path: neon_strike.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
